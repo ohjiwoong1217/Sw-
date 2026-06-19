@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공강밥 - 공강 시간 기반 식사 매칭 서비스</title>
+  <!-- Google Fonts: Outfit & Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Remix Icons CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Glow Effects -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-wrapper">
+    <!-- Desktop Side Info Section -->
+    <div class="desktop-info">
+      <div class="brand-badge">
+        <i class="ri-restaurant-line"></i> <span>공강밥 (Gong-Gang-Bap)</span>
+      </div>
+      <h1 class="desktop-title">
+        공강 시간을 <br>
+        <span class="gradient-text">더 가치 있게,</span> <br>
+        밥약을 더 쉽게.
+      </h1>
+      <p class="desktop-subtitle">
+        지루한 나홀로 공강 시간은 이제 안녕! <br>
+        동일한 공강 시간을 가진 학우들과 매칭되어 맛있는 한 끼와 새로운 친목을 다져보세요.
+      </p>
+
+      <div class="feature-bullets">
+        <div class="bullet-item">
+          <div class="bullet-icon"><i class="ri-scan-2-line"></i></div>
+          <div class="bullet-text">
+            <h4>학생증 안전 인증</h4>
+            <p>OCR 스캔과 휴대폰 인증으로 안전한 교내 매칭 보장</p>
+          </div>
+        </div>
+        <div class="bullet-item">
+          <div class="bullet-icon"><i class="ri-calendar-todo-line"></i></div>
+          <div class="bullet-text">
+            <h4>간편한 시간표 등록</h4>
+            <p>수업 시간을 터치해 등록하면 공강 시간이 자동 계산됩니다.</p>
+          </div>
+        </div>
+        <div class="bullet-item">
+          <div class="bullet-icon"><i class="ri-user-shared-line"></i></div>
+          <div class="bullet-text">
+            <h4>스마트 공강 매칭</h4>
+            <p>요일, 시간, 선호 메뉴를 매칭하여 최적의 밥약 메이트 추천</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="desktop-footer">
+        <p>© 2026 공강밥 Team. All rights reserved.</p>
+      </div>
+    </div>
+
+    <!-- Mobile Device Mockup Container (SPA Shell) -->
+    <div class="mobile-container">
+      <div class="status-bar">
+        <span class="status-time" id="status-time">12:30</span>
+        <div class="status-icons">
+          <i class="ri-signal-tower-fill"></i>
+          <i class="ri-wifi-fill"></i>
+          <i class="ri-battery-charge-fill"></i>
+        </div>
+      </div>
+
+      <!-- MAIN APP SCREENS -->
+      <div class="screen-flow">
+
+        <!-- 1. SPLASH / INTRO SCREEN -->
+        <div class="screen active" id="screen-splash">
+          <div class="splash-content">
+            <div class="logo-circle">
+              <i class="ri-restaurant-2-fill"></i>
+            </div>
+            <h2 class="app-logo-text">공강밥</h2>
+            <p class="app-logo-desc">공강 시간 기반 교내 식사 매칭</p>
+            
+            <div class="splash-btn-group">
+              <button class="btn btn-primary" onclick="navigateTo('screen-register-ocr')">
+                <i class="ri-user-add-line"></i> 학생증으로 회원가입
+              </button>
+              <button class="btn btn-outline" onclick="navigateTo('screen-login')">
+                로그인하기
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-1. REGISTER - OCR SCAN SCREEN -->
+        <div class="screen" id="screen-register-ocr">
+          <div class="screen-header">
+            <button class="back-btn" onclick="navigateTo('screen-splash')"><i class="ri-arrow-left-s-line"></i></button>
+            <h3>학생증 인증 (1/3)</h3>
+          </div>
+          <div class="screen-body">
+            <p class="step-desc">안전한 대학 매칭을 위해 학생증 카드를 스캔해주세요. 학번, 학과, 이름이 자동 입력됩니다.</p>
+            
+            <div class="ocr-upload-box" id="ocr-dropzone">
+              <i class="ri-camera-lens-line upload-icon"></i>
+              <p class="upload-text">학생증 사진을 드래그하거나 클릭하여 업로드</p>
+              <span class="upload-sub">또는 샘플 학생증으로 빠른 체험하기</span>
+              <button class="btn btn-sm btn-secondary" onclick="simulateOCR()">샘플 학생증 스캔</button>
+              <input type="file" id="ocr-file-input" style="display:none;" accept="image/*">
+              
+              <!-- OCR Scan Overlay Animation -->
+              <div class="ocr-scanner-overlay" id="ocr-scanner">
+                <div class="laser-bar"></div>
+                <p>학생증을 판독하는 중...</p>
+              </div>
+            </div>
+
+            <!-- Pre-filled Fields (Readonly during step 1) -->
+            <div class="form-group">
+              <label>이름</label>
+              <input type="text" id="reg-name" placeholder="학생증을 스캔하면 채워집니다" readonly>
+            </div>
+            <div class="form-group">
+              <label>학번</label>
+              <input type="text" id="reg-student-id" placeholder="학생증을 스캔하면 채워집니다" readonly>
+            </div>
+            <div class="form-group">
+              <label>학과</label>
+              <input type="text" id="reg-major" placeholder="학생증을 스캔하면 채워집니다" readonly>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="btn-ocr-next" disabled onclick="navigateTo('screen-register-password')">
+              다음 단계로 <i class="ri-arrow-right-line"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-2. REGISTER - PASSWORD SCREEN -->
+        <div class="screen" id="screen-register-password">
+          <div class="screen-header">
+            <button class="back-btn" onclick="navigateTo('screen-register-ocr')"><i class="ri-arrow-left-s-line"></i></button>
+            <h3>비밀번호 설정 (2/3)</h3>
+          </div>
+          <div class="screen-body">
+            <p class="step-desc">공강밥 서비스에서 사용할 비밀번호를 설정해주세요.</p>
+
+            <div class="form-group">
+              <label>비밀번호</label>
+              <div class="input-icon-wrapper">
+                <i class="ri-lock-line input-icon"></i>
+                <input type="password" id="reg-password" placeholder="비밀번호 입력 (6자리 이상)">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>비밀번호 확인</label>
+              <div class="input-icon-wrapper">
+                <i class="ri-lock-check-line input-icon"></i>
+                <input type="password" id="reg-password-confirm" placeholder="비밀번호 재입력">
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="validatePasswordAndNext()">
+              다음 단계로 <i class="ri-arrow-right-line"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-3. REGISTER - SMS VERIFICATION SCREEN -->
+        <div class="screen" id="screen-register-phone">
+          <div class="screen-header">
+            <button class="back-btn" onclick="navigateTo('screen-register-password')"><i class="ri-arrow-left-s-line"></i></button>
+            <h3>휴대폰 인증 (3/3)</h3>
+          </div>
+          <div class="screen-body">
+            <p class="step-desc">본인 확인 및 밥약 약속 알림 전송을 위해 휴대폰 인증을 진행합니다.</p>
+
+            <div class="form-group">
+              <label>휴대폰 번호</label>
+              <div class="flex-row">
+                <div class="input-icon-wrapper flex-grow">
+                  <i class="ri-phone-line input-icon"></i>
+                  <input type="tel" id="reg-phone" placeholder="010-0000-0000" maxlength="13">
+                </div>
+                <button class="btn btn-secondary btn-sms" onclick="sendSMSCode()">인증번호 발송</button>
+              </div>
+            </div>
+
+            <div class="form-group" id="sms-code-group" style="display: none;">
+              <label>인증번호 4자리</label>
+              <div class="flex-row relative">
+                <input type="text" id="reg-sms-code" placeholder="인증번호 입력" maxlength="4" class="sms-input">
+                <span class="sms-timer" id="sms-timer">03:00</span>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="btn-finish-register" onclick="finishRegistration()" disabled>
+              회원가입 완료 <i class="ri-check-line"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. LOGIN SCREEN -->
+        <div class="screen" id="screen-login">
+          <div class="screen-header">
+            <button class="back-btn" onclick="navigateTo('screen-splash')"><i class="ri-arrow-left-s-line"></i></button>
+            <h3>로그인</h3>
+          </div>
+          <div class="screen-body">
+            <div class="login-brand">
+              <div class="logo-mini">
+                <i class="ri-restaurant-2-fill"></i>
+              </div>
+              <h4>공강밥 로그인</h4>
+            </div>
+
+            <div class="form-group">
+              <label>학번</label>
+              <div class="input-icon-wrapper">
+                <i class="ri-user-line input-icon"></i>
+                <input type="text" id="login-student-id" placeholder="학번 입력">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>비밀번호</label>
+              <div class="input-icon-wrapper">
+                <i class="ri-lock-line input-icon"></i>
+                <input type="password" id="login-password" placeholder="비밀번호 입력">
+              </div>
+            </div>
+
+            <div class="login-options">
+              <label class="checkbox-container">
+                <input type="checkbox" id="login-remember">
+                <span class="checkmark"></span> 자동로그인
+              </label>
+              <a href="#" class="find-pw">비밀번호 찾기</a>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="handleLogin()">
+              로그인 <i class="ri-login-box-line"></i>
+            </button>
+            
+            <p class="login-helper">
+              아직 계정이 없으신가요? <a href="#" onclick="navigateTo('screen-register-ocr')">회원가입</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- ==============================================
+             POST-LOGIN WRAPPER (Includes navigation bar)
+             ============================================== -->
+        <div id="main-app-layout" class="screen-wrapper" style="display: none;">
+          
+          <!-- Shared Shell Header -->
+          <div class="app-header">
+            <div class="user-profile-summary">
+              <div class="avatar-mini" id="my-avatar">SM</div>
+              <div>
+                <h5 id="my-name">이수민</h5>
+                <span id="my-major-badge">컴퓨터공학과</span>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button class="header-icon-btn" onclick="toggleNotifications()">
+                <i class="ri-notification-3-line"></i>
+                <span class="badge" id="noti-badge" style="display: none;">1</span>
+              </button>
+              <button class="header-icon-btn" onclick="handleLogout()">
+                <i class="ri-logout-box-r-line"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Notification Drawer Overlay -->
+          <div class="notification-drawer" id="notification-drawer">
+            <div class="drawer-header">
+              <h4>알림 내역</h4>
+              <button class="close-btn" onclick="toggleNotifications()"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="drawer-body" id="notification-list">
+              <div class="empty-state">
+                <i class="ri-notification-off-line"></i>
+                <p>새로운 알림이 없습니다.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Content Views -->
+          <div class="tab-content">
+
+            <!-- TAB 1: DASHBOARD (HOME) -->
+            <div class="tab-pane active" id="tab-home">
+              <div class="dashboard-banner">
+                <h3>오늘 나의 공강은?</h3>
+                <p id="dashboard-empty-status">아직 시간표를 등록하지 않았습니다.</p>
+                <button class="btn btn-sm btn-white" onclick="switchTab('timetable')">시간표 관리하러 가기</button>
+              </div>
+
+              <div class="section-title">
+                <h4>최근 밥약 현황</h4>
+              </div>
+              <div class="dashboard-card" id="dashboard-bapyak-card">
+                <div class="empty-state-card">
+                  <i class="ri-restaurant-line"></i>
+                  <p>잡혀있는 밥약 약속이 없습니다.</p>
+                  <span class="subtext">매칭 탭에서 같이 밥 먹을 학우를 찾아보세요!</span>
+                </div>
+              </div>
+
+              <div class="section-title">
+                <h4>실시간 매칭 추천</h4>
+                <a href="#" onclick="switchTab('matching')">더보기 <i class="ri-arrow-right-s-line"></i></a>
+              </div>
+              <div class="matching-quick-list" id="dashboard-matching-list">
+                <!-- Javascript will inject quick matching cards -->
+              </div>
+            </div>
+
+            <!-- TAB 2: TIMETABLE EDITOR -->
+            <div class="tab-pane" id="tab-timetable">
+              <div class="timetable-info">
+                <h3>주간 시간표 등록</h3>
+                <p>강의가 들어 있는 교시를 터치하여 등록해 주세요. 수업이 없는 시간이 **공강**으로 매칭 대상이 됩니다.</p>
+              </div>
+
+              <!-- Weekday Header -->
+              <div class="timetable-grid-container">
+                <div class="timetable-header-cell">교시</div>
+                <div class="timetable-header-cell">월</div>
+                <div class="timetable-header-cell">화</div>
+                <div class="timetable-header-cell">수</div>
+                <div class="timetable-header-cell">목</div>
+                <div class="timetable-header-cell">금</div>
+                
+                <!-- Generated Timetable Rows will be injected here via Javascript -->
+                <div class="timetable-grid" id="timetable-slots-grid"></div>
+              </div>
+
+              <!-- Class input Modal Launcher or Quick Actions -->
+              <div class="timetable-actions">
+                <button class="btn btn-secondary btn-sm" onclick="clearTimetable()"><i class="ri-refresh-line"></i> 전체 초기화</button>
+                <button class="btn btn-primary btn-sm" onclick="saveTimetable()"><i class="ri-save-line"></i> 시간표 저장</button>
+              </div>
+            </div>
+
+            <!-- TAB 3: MATCHING LIST -->
+            <div class="tab-pane" id="tab-matching">
+              <div class="filter-bar">
+                <button class="filter-tab active" onclick="filterMatches('all')">전체 추천</button>
+                <button class="filter-tab" onclick="filterMatches('same-major')">동일 학과</button>
+                <button class="filter-tab" onclick="filterMatches('lunch')">점심 공강</button>
+              </div>
+
+              <div class="matching-results-list" id="matching-cards-container">
+                <!-- Matches list dynamically generated -->
+              </div>
+            </div>
+
+            <!-- TAB 4: CHATS LIST / ROOM -->
+            <div class="tab-pane" id="tab-chats">
+              <!-- Sub-view 1: Chat Rooms List -->
+              <div id="chat-list-view">
+                <div class="chat-list" id="chat-rooms-container">
+                  <!-- Active chat rooms injected here -->
+                </div>
+              </div>
+
+              <!-- Sub-view 2: Chat Room Details (hidden by default) -->
+              <div id="chat-room-view" style="display: none;">
+                <div class="chat-room-header">
+                  <button class="chat-back-btn" onclick="backToChatList()"><i class="ri-arrow-left-s-line"></i></button>
+                  <div class="chat-buddy-info">
+                    <h4 id="chat-partner-name">김태우</h4>
+                    <span id="chat-partner-status">온라인</span>
+                  </div>
+                  <button class="chat-call-btn" onclick="showRestaurantRecommends()"><i class="ri-restaurant-line"></i> 식당 목록</button>
+                </div>
+                
+                <!-- Interactive Chat Message Area -->
+                <div class="chat-messages" id="chat-messages-box">
+                  <!-- Messages injected here -->
+                </div>
+
+                <!-- Chat Action Button Bar -->
+                <div class="chat-suggestions" id="chat-suggestions-bar">
+                  <button class="suggestion-tag" onclick="sendSuggestionMsg('학관 학식 어때요?')">"학관 학식 어때요?"</button>
+                  <button class="suggestion-tag" onclick="sendSuggestionMsg('오늘 점심에 뭐 먹을까요?')">"오늘 점심 뭐 먹나요?"</button>
+                  <button class="suggestion-tag" onclick="sendSuggestionMsg('정대 후문 맛집 추천해주세요!')">"정문 후문 맛집추천?"</button>
+                </div>
+
+                <!-- Chat Input Panel -->
+                <div class="chat-input-panel">
+                  <button class="chat-add-btn" onclick="showRestaurantPicker()"><i class="ri-add-line"></i></button>
+                  <input type="text" id="chat-input-text" placeholder="메시지를 입력하세요..." onkeydown="if(event.key === 'Enter') sendChatMessage()">
+                  <button class="chat-send-btn" onclick="sendChatMessage()"><i class="ri-send-plane-2-fill"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 5: RESTAURANT RECOMMENDATIONS -->
+            <div class="tab-pane" id="tab-restaurants">
+              <div class="restaurant-intro">
+                <h3>학우 추천 로컬 맛집</h3>
+                <p>밥약을 성공시킨 학생들이 직접 추천한 캠퍼스 주변 명소 식당 리스트입니다.</p>
+              </div>
+
+              <!-- Category Pills -->
+              <div class="restaurant-categories">
+                <button class="category-pill active" onclick="filterRestaurants('all')">전체</button>
+                <button class="category-pill" onclick="filterRestaurants('korean')">한식</button>
+                <button class="category-pill" onclick="filterRestaurants('japanese')">일식</button>
+                <button class="category-pill" onclick="filterRestaurants('chinese')">중식/마라</button>
+                <button class="category-pill" onclick="filterRestaurants('western')">양식</button>
+              </div>
+
+              <!-- Restaurants Grid -->
+              <div class="restaurants-list" id="restaurants-container">
+                <!-- Restaurant cards generated via Javascript -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Tab Navigation Bar -->
+          <nav class="bottom-nav">
+            <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
+              <i class="ri-home-5-line"></i>
+              <span>홈</span>
+            </button>
+            <button class="nav-item" id="nav-timetable" onclick="switchTab('timetable')">
+              <i class="ri-calendar-2-line"></i>
+              <span>시간표</span>
+            </button>
+            <button class="nav-item" id="nav-matching" onclick="switchTab('matching')">
+              <i class="ri-user-shared-line"></i>
+              <span>매칭</span>
+            </button>
+            <button class="nav-item" id="nav-chats" onclick="switchTab('chats')">
+              <i class="ri-chat-3-line"></i>
+              <span>채팅</span>
+            </button>
+            <button class="nav-item" id="nav-restaurants" onclick="switchTab('restaurants')">
+              <i class="ri-restaurant-line"></i>
+              <span>맛집</span>
+            </button>
+          </nav>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Popup Modal: Bapyak Request details -->
+  <div class="modal-overlay" id="bapyak-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h4>밥약 신청하기</h4>
+        <button class="close-btn" onclick="closeBapyakModal()"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="bapyak-target-user">
+          <div class="avatar-mid" id="modal-user-avatar">KT</div>
+          <div>
+            <h4 id="modal-user-name">김태우</h4>
+            <p id="modal-user-details">컴퓨터학과 / 2024학번</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>매칭 일시 선택</label>
+          <select id="modal-time-select" class="form-select">
+            <!-- Dynamically populated overlapping times -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>인사 및 먹고 싶은 메뉴 적기</label>
+          <textarea id="modal-request-message" rows="3" placeholder="예: 안녕하세요! 시간표 보니까 목요일 4교시 공강이 겹치시네요. 같이 정문 돈까스 먹으러 갈래요?"></textarea>
+        </div>
+
+        <div class="alert-info-box">
+          <i class="ri-information-line"></i>
+          <span>상대방이 수락하면 채팅방이 개설되고 카카오톡/문자로 푸시 알림이 발송됩니다.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeBapyakModal()">취소</button>
+        <button class="btn btn-primary" onclick="submitBapyakRequest()">밥약 신청하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Popup Modal: Restaurant Picker in Chat -->
+  <div class="modal-overlay" id="restaurant-picker-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h4>공강 밥약 식당 추천 공유</h4>
+        <button class="close-btn" onclick="closeRestaurantPicker()"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body" style="max-height: 350px; overflow-y: auto;">
+        <p class="step-desc">대화방에 식당 카드를 전송하여 학우에게 공유하세요.</p>
+        <div class="picker-restaurant-list" id="picker-restaurant-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeRestaurantPicker()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
